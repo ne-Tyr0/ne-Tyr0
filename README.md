@@ -21,8 +21,6 @@
   </picture>
 </p>
 
-I like turning ideas into things people can actually use, then shipping them in the open. Long term, I'm heading toward AI/ML and astrophysics research.
-
 ## `~/missions`
 
 <p align="center">
