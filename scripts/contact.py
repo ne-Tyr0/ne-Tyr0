@@ -64,8 +64,8 @@ def text_block(x, y):
 
 
 def contact(mobile=False):
-    lab = "Open channel: let's build something. Open to research collaborations, internships and collabs. Links below."
-    kw = dict(title="OPEN CHANNEL", code="FIG. 08", seed=51, status="accepting transmissions", extra_defs=PLANET_DEFS)
+    lab = "Open channel: let's build something. Open to research collaborations, internships and collabs. Email and LinkedIn links are at the top of the page."
+    kw = dict(title="OPEN CHANNEL", code="FIG. 01", seed=51, status="accepting transmissions", extra_defs=PLANET_DEFS)
     if mobile:
         body = (globe(300, 230, 110) + T(300, 392, "bohol, ph · 9.8°N 124.2°E", 12, MUTED, anchor="middle")
                 + meteor(420, 80, 140, 60, 11, .5) + text_block(36, 470))

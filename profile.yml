@@ -1,0 +1,19 @@
+# Edit and push. The personnel file rebuilds itself.
+stack: python, html/css
+
+# Anthropic Academy track, in order.
+# track_view: compact (one-line progress bar) or full (every course listed)
+track_view: compact
+# Status: [x] done (also shows in a "certified" row), [~] in progress, [ ] not started
+learning:
+  - [~] Claude 101
+  - [ ] AI Fluency: Framework & Foundations
+  - [ ] AI Capabilities and Limitations
+  - [ ] Claude Code 101
+  - [ ] Building with the Claude API
+  - [ ] Claude Platform 101
+  - [ ] Claude Code in Action
+  - [ ] Introduction to subagents
+  - [ ] Introduction to agent skills
+  - [ ] Introduction to Model Context Protocol
+  - [ ] Model Context Protocol: Advanced Topics

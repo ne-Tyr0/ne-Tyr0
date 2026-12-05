@@ -74,10 +74,10 @@ def terminal(x, y, w, h, fs, ys, title="ron@earth: ~"):
 
 def header():
     body = (ascii_field(820, 250, 58, 7, 9, 3, "br", op=.2)
-            + f'<g transform="translate(930 168)">{solar()}</g>' + meteor(860, 30) + meteor(1040, 18, 160, 70, 13, .3)
-            + terminal(34, 40, 640, 260, 19, [100, 128, 170, 198, 240, 268]))
+            + f'<g transform="translate(900 170)">{solar()}</g>' + meteor(860, 30) + meteor(1040, 18, 160, 70, 13, .3)
+            + terminal(34, 52, 556, 236, 17, [108, 134, 172, 198, 236, 262]))
     return frame(1200, 340, body, "Animated terminal header for Ron: Grade 11 at PSHS Central Visayas, from Bohol, Philippines; focus AI/ML, astrophysics, robotics; building ORBIT and Abante Minds",
-                 seed=21, extra_defs=PLANET_DEFS, nstars=70, sparkles=[(795, 52, 6), (1110, 300, 5), (712, 290, 4)])
+                 seed=21, extra_defs=PLANET_DEFS, nstars=70, sparkles=[(640, 64, 7), (1150, 300, 5), (700, 292, 4)])
 
 
 def header_mobile():
@@ -88,29 +88,43 @@ def header_mobile():
 
 def banner_static():
     body = (ascii_field(820, 250, 58, 7, 9, 3, "br", op=.2)
-            + f'<g transform="translate(930 168)">{solar(False)}</g>'
+            + f'<g transform="translate(900 170)">{solar(False)}</g>'
             + T(70, 96, "$ whoami", 18, GREEN)
             + T(64, 182, "ron.", 84, FG, weight=700, ls=-3)
             + T(70, 228, "student · ai/ml · astrophysics", 20, MUTED)
             + T(70, 268, "bohol, ph  //  pshs-cvisc  //  eagles", 14, CYAN))
-    return frame(1200, 340, body, "Ron, student at PSHS Central Visayas, AI/ML and astrophysics", seed=21, extra_defs=PLANET_DEFS, nstars=70, sparkles=[(795, 52, 6), (1110, 300, 5), (712, 290, 4), (560, 80, 7)])
+    return frame(1200, 340, body, "Ron, student at PSHS Central Visayas, AI/ML and astrophysics", seed=21, extra_defs=PLANET_DEFS, nstars=70, sparkles=[(640, 64, 7), (1150, 300, 5), (700, 292, 4), (1120, 48, 5)])
 
 
-# ---------- link buttons: flat, modern, one arrow loop ----------
-def button(label, begin, w=200, h=52):
-    ax, ay = w - 30, h / 2
-    arrow = f'<path d="M-5,5 L5,-5 M-2,-5 H5 V2" fill="none" stroke="{CYAN}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    mv = (f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;14 -14;-14 14;0 0;0 0" '
-          f'keyTimes="0;.55;.68;.681;.82;1" dur="4s" begin="{begin}s" repeatCount="indefinite"/>')
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">
-<defs><clipPath id="ab"><rect x="{ax - 14}" y="{ay - 14}" width="28" height="28" rx="7"/></clipPath></defs>
-<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="10" fill="{BG}" stroke="{BD}"/>
-<line x1="18" y1="{h - 1}" x2="18" y2="{h - 1}" stroke="{CYAN}" stroke-width="1.5"><animate attributeName="x2" values="18;18;{w - 18};{w - 18};18" keyTimes="0;.5;.75;.9;1" dur="4s" begin="{begin}s" repeatCount="indefinite"/>
-<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.5;.75;.9;1" dur="4s" begin="{begin}s" repeatCount="indefinite"/></line>
-{T(20, h / 2 + 5, label, 15, FG)}
-<rect x="{ax - 14}" y="{ay - 14}" width="28" height="28" rx="7" fill="none" stroke="{BD}"/>
-<g clip-path="url(#ab)"><g transform="translate({ax} {ay})"><g>{mv}{arrow}</g></g></g>
-</svg>"""
+# ---------- link buttons: cockpit switches that boot up one by one ----------
+def button(label, code, k, n=4, live=True, w=230, h=66, period=8.0):
+    on = (.6 + k * 1.1) / period          # this switch flips on
+    off = 7.0 / period                    # all reset together
+    led_on = GREEN if live else AMBER
+    state_on = "LIVE" if live else "BUILD"
+    sx, sy = w - 46, h / 2
+    def kt(*ts):
+        return ";".join(f"{t:.4f}" for t in ts)
+    lever = (f'<g><animateTransform attributeName="transform" type="rotate" '
+             f'values="30 {sx} {sy};30 {sx} {sy};-36 {sx} {sy};-24 {sx} {sy};-30 {sx} {sy};-30 {sx} {sy};30 {sx} {sy};30 {sx} {sy}" '
+             f'keyTimes="{kt(0, on, on + .03, on + .05, on + .07, off, off + .03, 1)}" dur="{period}s" repeatCount="indefinite"/>'
+             f'<line x1="{sx}" y1="{sy}" x2="{sx}" y2="{sy - 16}" stroke="{FG}" stroke-width="3" stroke-linecap="round"/><circle cx="{sx}" cy="{sy - 17}" r="3.8" fill="{FG}"/></g>')
+    led = (f'<circle cx="{w - 18}" cy="{sy}" r="9" fill="{led_on}" opacity="0"><animate attributeName="opacity" values="0;0;.25;.12;0;0" keyTimes="{kt(0, on + .03, on + .05, off - .05, off, 1)}" dur="{period}s" repeatCount="indefinite"/></circle>'
+           f'<circle cx="{w - 18}" cy="{sy}" r="3.6" fill="{FAINT}"><animate attributeName="fill" values="{FAINT};{FAINT};{led_on};{led_on};{FAINT};{FAINT}" keyTimes="{kt(0, on + .03, on + .031, off, off + .001, 1)}" dur="{period}s" repeatCount="indefinite"/></circle>')
+    def swap(text_off, text_on, x, y, col_on):
+        return (f'<g>{T(x, y, text_off, 10, FAINT, ls=1.5)}<animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="{kt(0, on + .03, on + .031, off, off + .001, 1)}" calcMode="discrete" dur="{period}s" repeatCount="indefinite"/></g>'
+                f'<g opacity="0">{T(x, y, text_on, 10, col_on, ls=1.5)}<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="{kt(0, on + .03, on + .031, off, off + .001, 1)}" calcMode="discrete" dur="{period}s" repeatCount="indefinite"/></g>')
+    cw = measure(f"{code}  ", size=10, ls=1.5)
+    bar = (f'<rect x="18" y="{h - 12}" width="0" height="2" rx="1" fill="{led_on}" opacity=".7">'
+           f'<animate attributeName="width" values="0;0;{w - 36};{w - 36};0;0" keyTimes="{kt(0, on + .03, on + .12, off, off + .001, 1)}" dur="{period}s" repeatCount="indefinite"/></rect>')
+    screws = "".join(f'<circle cx="{x}" cy="{y}" r="1.6" fill="{FAINT}"/>' for x, y in [(7, 7), (w - 7, 7), (7, h - 7), (w - 7, h - 7)])
+    body = (f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="6" fill="{PANEL}" stroke="{BD}"/>{screws}'
+            + T(18, 24, code, 10, MUTED, ls=1.5) + swap("STBY", state_on, 18 + cw, 24, led_on)
+            + T(18, 46, label, 17, FG, weight=700)
+            + f'<rect x="{sx - 12}" y="{sy - 10}" width="24" height="20" rx="4" fill="{BG}" stroke="{BD}"/>'
+            + f'<circle cx="{sx}" cy="{sy}" r="4.5" fill="{DIM}" stroke="{FAINT}"/>' + lever + led + bar)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">'
+           f'<defs></defs>{body}</svg>')
     return embed_fonts(svg)
 
 
@@ -123,16 +137,21 @@ def loadout(mobile=False):
         d = ' stroke-dasharray="3 3"' if dashed else ""
         return cw, (f'<rect x="{x:.0f}" y="{y - ch * .68:.0f}" width="{cw:.0f}" height="{ch:.0f}" rx="7" fill="none" stroke="{MUTED if not dashed else AMBER}" stroke-opacity=".55"{d}/>'
                     + T(x + fs * 1.1, y, label, fs, FG))
-    prim, learn = ["python", "pygame", "git", "vs code"], ["claude code", "claude api", "mcp"]
+    prim, learn = ["javascript", "python", "html/css", "pygame", "git"], ["claude code", "claude api", "mcp"]
     out = []
     if mobile:
-        w, h = 600, 330
-        for ly, cy, items, dashed in [(100, 144, prim, False), (204, 248, learn, True)]:
-            out.append(T(30, ly, ("+ primary" if not dashed else "+ in training"), 12, MUTED))
-            x = 30
+        w, y = 600, 100
+        for items, dashed in [(prim, False), (learn, True)]:
+            out.append(T(30, y, ("+ primary" if not dashed else "+ in training"), 12, MUTED))
+            x, y = 30, y + 44
             for lab in items:
-                cw, sv = chip(x, cy, lab, dashed); out.append(sv); x += cw + 10
-        out.append(T(30, 296, "via anthropic academy", 12, FAINT))
+                cw = measure(lab, size=fs) + 2.2 * fs
+                if x + cw > w - 30:
+                    x, y = 30, y + 52
+                cw, sv = chip(x, y, lab, dashed); out.append(sv); x += cw + 10
+            y += 60
+        out.append(T(30, y - 8, "via anthropic academy", 12, FAINT))
+        h = y + 26
     else:
         w, h = 900, 220
         out += [T(30, 106, "+ primary", 12, MUTED), T(30, 168, "+ in training", 12, MUTED)]
@@ -143,5 +162,5 @@ def loadout(mobile=False):
         for lab in learn:
             cw, sv = chip(x, 168, lab, True); out.append(sv); x += cw + 10
         out.append(T(x + 6, 168, "via anthropic academy", 12, FAINT))
-    return frame(w, h, "".join(out), "Loadout. Primary: Python, Pygame, Git, VS Code. In training: Claude Code, Claude API, MCP.",
+    return frame(w, h, "".join(out), "Loadout. Primary: JavaScript, Python, HTML/CSS, Pygame, Git. In training: Claude Code, Claude API, MCP.",
                  "LOADOUT", "FIG. 07", seed=60, status="ready", nstars=25)

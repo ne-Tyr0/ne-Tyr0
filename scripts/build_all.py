@@ -2,7 +2,7 @@
 import sys, time, shutil
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import header as H, telemetry as TM, contact as C, profile as P
+import header as H, telemetry as TM, profile as P
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
@@ -13,15 +13,14 @@ def main(data=None):
     s = TM.stats(data)
     out = {
         "header-animated.svg": H.header(), "header-mobile.svg": H.header_mobile(), "banner-static.svg": H.banner_static(),
-        "ui/btn-email.svg": H.button("email", 0), "ui/btn-linkedin.svg": H.button("linkedin", .6), "ui/btn-github.svg": H.button("github", 1.2),
-        "ui/loadout.svg": H.loadout(), "ui/loadout-mobile.svg": H.loadout(True),
+        "ui/btn-email.svg": H.button("email", "01 · MAIL", 0), "ui/btn-linkedin.svg": H.button("linkedin", "02 · NET", 1),
+        "ui/btn-github.svg": H.button("github", "03 · REPO", 2), "ui/btn-portfolio.svg": H.button("portfolio", "04 · SITE", 3, live=False),
         "about.svg": P.personnel(), "about-mobile.svg": P.personnel(True),
         **{f"missions/{k}": v for k, v in P.missions().items()},
-        "contact.svg": C.contact(), "contact-mobile.svg": C.contact(True),
         "telemetry/galaxy.svg": TM.galaxy(data, s), "telemetry/galaxy-mobile.svg": TM.galaxy(data, s, True),
         "telemetry/dashboard.svg": TM.dashboard(data, s), "telemetry/dashboard-mobile.svg": TM.dashboard(data, s, True),
         "telemetry/orbit-clock.svg": TM.orbit_clock(data), "telemetry/golden-record.svg": TM.golden_record(data),
-        "telemetry/mission-log.svg": TM.mission_log(data), "telemetry/transmission.svg": TM.transmission(data, s),
+
     }
     if A.exists():
         shutil.rmtree(A)

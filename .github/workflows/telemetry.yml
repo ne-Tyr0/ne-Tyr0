@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # "Run workflow" button in the Actions tab
   push:
     branches: [main]
-    paths: ["scripts/**", "status.yml", ".github/workflows/telemetry.yml"]
+    paths: ["scripts/**", "profile.yml", ".github/workflows/telemetry.yml"]
 
 permissions:
   contents: write

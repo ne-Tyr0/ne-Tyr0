@@ -121,9 +121,9 @@ def galaxy(data, s, mobile=False):
     lab = f"Contribution galaxy: {s['total']} contributions in the last year, one star per day in a spiral, brighter on busier days"
     if mobile:
         body = galaxy_disc(data, 300, 300, 255) + galaxy_stats(s, 60, 560, 480)
-        return frame(600, 960, body, lab, "CONTRIBUTION GALAXY", "FIG. 03", seed=31, status="tracking", footer="updated " + data["updated"], extra_defs=GAL_DEFS, nstars=140)
+        return frame(600, 960, body, lab, "CONTRIBUTION GALAXY", "FIG. 01", seed=31, status="tracking", footer="updated " + data["updated"], extra_defs=GAL_DEFS, nstars=140)
     body = galaxy_disc(data, 350, 296, 262) + galaxy_stats(s, 750, 120)
-    return frame(1200, 540, body, lab, "CONTRIBUTION GALAXY", "FIG. 03", seed=31, status="tracking", footer="updated " + data["updated"], extra_defs=GAL_DEFS, nstars=160, sparkles=[(660, 110, 6), (1130, 300, 5)])
+    return frame(1200, 540, body, lab, "CONTRIBUTION GALAXY", "FIG. 01", seed=31, status="tracking", footer="updated " + data["updated"], extra_defs=GAL_DEFS, nstars=160, sparkles=[(660, 110, 6), (1130, 300, 5)])
 
 
 # ---------- mission control ----------
@@ -204,7 +204,7 @@ DASH_DEFS = f"""<linearGradient id="velg" gradientUnits="userSpaceOnUse" x1="49"
 def dashboard(data, s, mobile=False):
     ps = [p_velocity(s), p_fuel(data), p_orbit(s), p_burn(s)]
     lab = f"Mission control: {s['week']} commits this week, top language {data['langs'][0][0]}, {s['active']} active days, {s['cur']} day streak"
-    kw = dict(title="MISSION CONTROL", code="FIG. 04", seed=33, status="all systems go", footer="updated " + data["updated"], extra_defs=DASH_DEFS, nstars=50, neb=2)
+    kw = dict(title="MISSION CONTROL", code="FIG. 02", seed=33, status="all systems go", footer="updated " + data["updated"], extra_defs=DASH_DEFS, nstars=50, neb=2)
     if mobile:
         body = "".join(f'<g transform="translate({20 + (k % 2) * 290} {70 + (k // 2) * 268})">{p}</g>' for k, p in enumerate(ps))
         return frame(600, 650, body, lab, **kw)
@@ -239,7 +239,7 @@ def orbit_clock(data):
 {sweep}{''.join(out)}{labels}
 <circle cx="{cx}" cy="{cy}" r="52" fill="url(#corona)"/><circle cx="{cx}" cy="{cy}" r="17" fill="url(#sun)"/>"""
     return frame(600, 620, body, f"Orbit clock: commits by hour of day in Philippine time, peak at {peak:02d}:00, {kind}",
-                 "ORBIT CLOCK", "FIG. 05", seed=35, status=f"peak {peak:02d}:00", status_color=AMBER, footer="updated " + data["updated"], neb=2)
+                 "ORBIT CLOCK", "FIG. 03", seed=35, status=f"peak {peak:02d}:00", status_color=AMBER, footer="updated " + data["updated"], neb=2)
 
 
 # ---------- golden record ----------
@@ -295,7 +295,7 @@ def golden_record(data):
 {T(476, 180, 'now playing', 11, MUTED)}{eq}
 {''.join(rows)}{T(410, 214 + 6 * 38 + 4, f'{tot} commits, side a', 12, MUTED)}"""
     return frame(600, 620, body, "Golden record: a spinning gold disc, one track per repo, track width set by commits: " + ", ".join(f"{n} {c}" for n, c in repos),
-                 "GOLDEN RECORD", "FIG. 06", seed=37, status="playing", status_color=AMBER, footer="updated " + data["updated"], extra_defs=REC_DEFS, neb=2)
+                 "GOLDEN RECORD", "FIG. 04", seed=37, status="playing", status_color=AMBER, footer="updated " + data["updated"], extra_defs=REC_DEFS, neb=2)
 
 
 # ---------- mission log ----------
