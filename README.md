@@ -25,7 +25,7 @@
 ## `~/missions`
 
 <p align="center">
-  <a href="https://github.com/ne-Tyr0/Abante-Minds"><picture><source media="(max-width: 600px)" srcset="assets/missions/mission-abante-mobile.svg"><img src="assets/missions/mission-abante.svg" alt="Mission 01, Abante Minds: free, offline-first learning app for EAGLES and the wider community. Open-source PWA, founder, first of a family of learning tools. In development." width="400"></picture></a>
+  <a href="https://github.com/ne-Tyr0/Abante-Minds"><picture><source media="(max-width: 600px)" srcset="assets/missions/mission-abante-mobile.svg"><img src="assets/missions/mission-abante.svg" alt="Mission 01, Abante Minds: free, offline-first learning app for EAGLES and the wider community. Open-source PWA, developer, first of a family of learning tools. In development." width="400"></picture></a>
   <a href="https://github.com/ne-Tyr0/CS5E-project"><picture><source media="(max-width: 600px)" srcset="assets/missions/mission-orbit-mobile.svg"><img src="assets/missions/mission-orbit.svg" alt="Mission 02, ORBIT: orbital mechanics game. Aim a satellite, predict the orbit, launch, and see if physics agrees. CS5 group project in Python and Pygame, Velocity Verlet and N-body simulation, merge-sort leaderboard. Active." width="400"></picture></a>
 </p>
 
