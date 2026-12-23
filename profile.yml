@@ -1,10 +1,5 @@
-# Edit and push. The personnel file rebuilds itself.
-stack: python, html/css
-
-# Anthropic Academy track, in order.
-# track_view: compact (one-line progress bar) or full (every course listed)
-track_view: compact
-# Status: [x] done (also shows in a "certified" row), [~] in progress, [ ] not started
+# The "learn" line shows the first course marked [~]. Edit and push.
+# Status: [x] done, [~] in progress, [ ] not started
 learning:
   - [~] Claude 101
   - [ ] AI Fluency: Framework & Foundations
