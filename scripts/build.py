@@ -3,7 +3,7 @@
 python scripts/build.py --live   real data (needs GH_TOKEN and GH_USER)
 python scripts/build.py          sample data, for local previews
 """
-import base64, datetime as dt, html, json, os, random, shutil, sys, urllib.request
+import base64, datetime as dt, html, json, os, random, re, shutil, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,15 +55,19 @@ class SVG:
         s.add(f'<text class="{cls}"{sty} x="{x:g}" y="{y:g}" fill="{s.c[fill]}" font-size="{size}" '
               f'font-weight="{700 if bold else 400}" text-anchor="{anchor}" xml:space="preserve">{html.escape(str(t))}</text>')
 
-    def window(s, x, y, w, h, title, focus=False):
+    def window(s, x, y, w, h, focus=False):
         s.rect(x, y, w, h, "win", "fg" if focus else "line", 2 if focus else 1.5)
-        s.text(x + 14, y + 22, title, "mut", 12)
-        s.text(x + w - 14, y + 22, "─ □ ×", "mut", 12, anchor="end")
-        s.rect(x + 1, y + 32, w - 2, 1, "line")
+
+    def prompt(s, x, y, cmd):
+        """First line of a window whose top-left corner is (x, y)."""
+        s.text(x + PAD, y + PAD + 9, "$ " + cmd, "mut", 12)
 
     def render(s):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}">'
                 f'<style>{CSS}</style>' + "".join(s.o) + "</svg>")
+
+
+PAD = 16  # the one inner margin every window uses
 
 
 def learning():
@@ -74,18 +78,17 @@ def learning():
 
 
 def hero(theme, mobile):
-    W, H = (420, 572) if mobile else (900, 370)
+    W, H = (420, 380) if mobile else (900, 228)
     s = SVG(W, H, theme)
     s.rect(0, 0, W, H, "bg")
-    s.rect(8, 8, W - 16, 30, "win", "line")
+    s.window(4, 4, W - 8, 24)
     for i, n in enumerate("1234"):
         if i == 0:
-            s.rect(14, 13, 22, 20, "fg")
-        s.text(25 + i * 26, 28, n, "bg" if i == 0 else "mut", 13, True, "middle")
-    if not mobile:
-        s.text(W / 2, 28, "ron@thinkpad: ~", "mut", anchor="middle")
-    s.text(W - 40, 28, "btw · PHT" if mobile else "bohol, ph · UTC+8", "mut", anchor="end")
-    s.add(f'<circle class="breathe" cx="{W - 23}" cy="23" r="6" fill="{s.c["fg"]}"/>')
+            s.rect(9, 7, 20, 18, "fg")
+        s.text(19 + i * 24, 21, n, "bg" if i == 0 else "mut", 12, True, "middle")
+    s.text(W / 2, 21, "ron@thinkpad: ~", "mut", 12, anchor="middle")
+    s.text(W - 28, 21, "PHT" if mobile else "bohol, ph · UTC+8", "mut", 12, anchor="end")
+    s.add(f'<circle class="breathe" cx="{W - 14}" cy="16" r="5" fill="{s.c["fg"]}"/>')
 
     def mark(x, y, k):
         paths = "".join(
@@ -99,24 +102,23 @@ def hero(theme, mobile):
         s.add(f'<g transform="translate({x},{y}) scale({k})">{paths}{glint}</g>')
 
     if mobile:
-        s.window(8, 46, 404, 190, "~ : ./ron", True)
-        mark(87.6, 94, 1.05)
-        s.text(210, 224, "ron araneta", "mut", anchor="middle")
-        x, y = 8, 244
-        s.window(x, y, 404, 320, "~ : neofetch")
+        s.window(4, 36, 412, 144, True)
+        s.prompt(4, 36, "./ron")
+        mark(135, 72, .64)
+        s.text(210, 161, "ron araneta", "mut", 12, anchor="middle")
+        x, y, w, h = 4, 188, 412, 188
     else:
-        s.window(8, 46, 360, 316, "~ : ./ron", True)
-        mark(36, 108, 1.3)
-        s.text(188, 298, "ron araneta", "fg", 22, True, "middle")
-        s.text(188, 327, "student · builder · founder", "mut", anchor="middle")
-        x, y = 376, 46
-        s.window(x, y, 516, 316, "~ : neofetch")
-    X, fs = x + 20, 13 if mobile else 16
-    s.text(X, y + 62, "$ neofetch", "mut", fs, cls="in", delay=.2)
-    s.text(X, y + 94, "ron@thinkpad", "fg", fs, True, cls="in", delay=.5)
-    s.rect(X, y + 104, 150, 1, "line")
+        s.window(4, 36, 344, 188, True)
+        s.prompt(4, 36, "./ron")
+        mark(82.4, 72, .8)
+        s.text(176, 183, "ron araneta", "fg", 19, True, "middle")
+        s.text(176, 205, "student · builder · founder", "mut", 12, anchor="middle")
+        x, y, w, h = 356, 36, 540, 188
+    s.window(x, y, w, h)
+    s.prompt(x, y, "neofetch")
+    X, fs = x + PAD, 13 if mobile else 14
     for i, (k, v) in enumerate(INFO):
-        yy, d = y + 130 + i * 27, .7 + i * .18
+        yy, d = y + 49 + i * 20, .4 + i * .15
         s.text(X, yy, k, "fg", fs, True, cls="in", delay=d)
         s.text(X + 64, yy, v or learning(), "fg", fs, cls="in", delay=d)
     return s.render()
@@ -139,7 +141,7 @@ def stats(days):
 
 def progress(days, theme, mobile):
     st = stats(days)
-    W, H = (420, 1230) if mobile else (900, 720)
+    W, H = (420, 736) if mobile else (900, 432)
     s = SVG(W, H, theme)
     T, add, c = s.text, s.add, s.c
     F, MU, L, INK, GREY = c["fg"], c["mut"], c["line"], c["ink"], c["grey"]
@@ -151,65 +153,62 @@ def progress(days, theme, mobile):
 
     # receipt
     rw = 412 if mobile else 344
-    s.window(4, 4, rw, 712, "~ : lpr receipt.txt")
+    s.window(4, 4, rw, 424)
+    s.prompt(4, 4, "lpr receipt.txt")
     x0 = 4 + (rw - 300) / 2
     x1, m = x0 + 300, x0 + 150
-    s.rect(x0 - 16, 48, 332, 12, "bg", "mut", 1.5)
-    add(f'<clipPath id="slot"><rect x="0" y="54" width="{W}" height="660"/></clipPath><g clip-path="url(#slot)"><g class="feed">')
+    s.rect(x0 - 6, 38, 312, 10, "bg", "mut", 1.5)
+    add(f'<clipPath id="slot"><rect x="0" y="44" width="{W}" height="370"/></clipPath><g clip-path="url(#slot)"><g class="feed">')
     w = 300 / 30
-    pts = f"{x0},54 {x1},54 " + " ".join(f"{x1 - i * w:g},{690 + (8 if i % 2 else 0)}" for i in range(31))
+    pts = f"{x0},44 {x1},44 " + " ".join(f"{x1 - i * w:g},{405 + (7 if i % 2 else 0)}" for i in range(31))
     add(f'<polygon points="{pts}" fill="{c["paper"]}" stroke="{L}"/>')
 
     def dash(y, kind="4 4"):
         add(f'<line x1="{x0 + 18:g}" y1="{y}" x2="{x1 - 18:g}" y2="{y}" stroke="{INK}" stroke-dasharray="{kind}" opacity=".7"/>')
 
-    T(m, 94, "COMMIT RECEIPT", "ink", 24, True, "middle")
-    T(m, 113, "* * *  last 12 months  * * *", "grey", 11, anchor="middle")
-    T(x0 + 18, 136, "bohol, ph", "grey", 11)
-    T(x1 - 18, 136, today.strftime("%d %b %Y").upper(), "grey", 11, anchor="end")
-    dash(148)
-    T(x0 + 18, 166, "MONTH", "grey", 10, True)
-    T(x1 - 18, 166, "QTY", "grey", 10, True, "end")
-    dash(176, "1 3")
+    T(m, 68, "COMMIT RECEIPT", "ink", 20, True, "middle")
+    T(x0 + 18, 84, "last 12 months", "grey", 10)
+    T(x1 - 18, 84, today.strftime("%d %b %Y").upper(), "grey", 10, anchor="end")
+    dash(92)
     for i, (label, v) in enumerate(months):
-        y, peak = 198 + i * 24, v == mm and v > 0
-        T(x0 + 18, y, label.upper(), "ink", 13, peak)
+        y, peak = 108 + i * 14, v == mm and v > 0
+        T(x0 + 18, y, label.upper(), "ink", 12, peak)
         segments = max(int(v / mm * 150 // 5), 1 if v else 0)
         for k in range(segments):
-            s.rect(x0 + 62 + k * 5, y - 10, 3, 11, "ink")
+            s.rect(x0 + 62 + k * 5, y - 9, 3, 10, "ink")
         if not v:
-            s.rect(x0 + 62, y - 10, 1.5, 11, "grey")
+            s.rect(x0 + 62, y - 9, 1.5, 10, "grey")
         add(f'<line x1="{x0 + 68 + segments * 5:g}" y1="{y - 3}" x2="{x1 - 56:g}" y2="{y - 3}" stroke="{GREY}" stroke-dasharray="1 4" opacity=".6"/>')
-        T(x1 - 18, y, v, "ink", 13, peak, "end")
-    dash(482)
-    s.rect(x0 + 12, 492, 276, 34, "ink")
-    add(f'<text x="{x0 + 24:g}" y="515" fill="{c["paper"]}" font-size="17" font-weight="700">TOTAL</text>'
-        f'<text x="{x1 - 24:g}" y="515" fill="{c["paper"]}" font-size="19" font-weight="700" text-anchor="end">{total}</text>')
+        T(x1 - 18, y, v, "ink", 12, peak, "end")
+    dash(271)
+    s.rect(x0 + 12, 278, 276, 26, "ink")
+    add(f'<text x="{x0 + 24:g}" y="296" fill="{c["paper"]}" font-size="15" font-weight="700">TOTAL</text>'
+        f'<text x="{x1 - 24:g}" y="296" fill="{c["paper"]}" font-size="17" font-weight="700" text-anchor="end">{total}</text>')
     when = best_d.strftime("%b %d").lower() if best_v else "-"
     for i, (k, v) in enumerate([("active days", st["active"]), ("best streak", f'{st["longest"]} days'), (f"best day ({when})", best_v)]):
-        T(x0 + 18, 548 + i * 19, k, "ink", 12)
-        T(x1 - 18, 548 + i * 19, v, "ink", 12, True, "end")
-    dash(600)
+        T(x0 + 18, 318 + i * 15, k, "ink", 11)
+        T(x1 - 18, 318 + i * 15, v, "ink", 11, True, "end")
+    dash(357)
     r, x = random.Random(4), x0 + 38
     while x < x1 - 44:
         bw = r.choice([1.5, 3, 4.5])
-        s.rect(x, 612, bw, 36, "ink")
+        s.rect(x, 364, bw, 18, "ink")
         x += bw + r.choice([2, 3])
-    s.rect(x0 + 38, 608, 3, 44, "grey", cls="scan")
-    T(m, 663, os.environ.get("GH_USER", "ne-Tyr0"), "ink", 11, anchor="middle")
-    T(m, 681, "thank you for scrolling", "grey", 11, anchor="middle")
+    s.rect(x0 + 38, 361, 3, 24, "grey", cls="scan")
+    T(m, 397, "thank you for scrolling", "grey", 10, anchor="middle")
     add("</g></g>")
-    s.rect(x0 - 10, 53, 320, 3, "fg")
+    s.rect(x0, 43, 300, 3, "fg")
 
     # climb
-    ox, oy, cw = (4, 724, 412) if mobile else (356, 4, 540)
-    ch = 502 if mobile else 712
-    s.window(ox, oy, cw, ch, "~ : ./climb --12mo")
-    T(ox + 22, oy + 92, total, "fg", 56, True)
-    T(ox + 24, oy + 114, "contributions, and counting", "mut", 12)
-    T(ox + cw - 22, oy + 66, f"+{months[-1][1]} in {months[-1][0]}", "fg", 16, True, "end")
-    T(ox + cw - 22, oy + 86, f'{total / max(st["active"], 1):.1f} per active day', "mut", 12, anchor="end")
-    gx0, gx1, gy0, gy1 = ox + 46, ox + cw - 30, oy + 160, oy + ch - 78
+    ox, oy, cw = (4, 436, 412) if mobile else (356, 4, 540)
+    ch = 296 if mobile else 424
+    s.window(ox, oy, cw, ch)
+    s.prompt(ox, oy, "./climb --12mo")
+    T(ox + PAD, oy + 66, total, "fg", 38, True)
+    T(ox + PAD, oy + 84, "contributions, and counting", "mut", 12)
+    T(ox + cw - PAD, oy + 50, f"+{months[-1][1]} in {months[-1][0]}", "fg", 16, True, "end")
+    T(ox + cw - PAD, oy + 69, f'{total / max(st["active"], 1):.1f} per active day', "mut", 12, anchor="end")
+    gx0, gx1, gy0, gy1 = ox + PAD + 26, ox + cw - PAD - 5, oy + 118, oy + ch - 48
     # round the y axis and pick a milestone spacing that gives at most 5 lines
     step = next(n for n in (100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000) if total / n < 5)
     top = (total // step + 1) * step
@@ -250,42 +249,64 @@ def progress(days, theme, mobile):
         add(f'<line x1="{X(start):.1f}" y1="{gy1}" x2="{X(start):.1f}" y2="{gy1 + 5}" stroke="{MU}"/>')
         if length >= 15:   # a month that just started has no room for a label
             cx = round(X(start + length / 2), 1)
-            T(cx, gy1 + 20, label[0] if mobile else label, "mut", 10, anchor="middle")
-            T(cx, gy1 + 38, f"+{v}", "fg" if v else "mut", 10, v == mm and v > 0, "middle")
+            T(cx, gy1 + 16, label[0] if mobile else label, "mut", 10, anchor="middle")
+            T(cx, gy1 + 30, f"+{v}", "fg" if v else "mut", 10, v == mm and v > 0, "middle")
         start += length
     return s.render()
 
 
-def button(theme, key, label):
-    """Plays once every 50s: border runners, inverted wipe, letters spring up, arrow relaunches."""
+def combine(days, theme, mobile):
+    """About panel and stats in one image, so GitHub can't put a gap between them."""
+    top, low = hero(theme, mobile), progress(days, theme, mobile)
+    size = lambda x: [int(n) for n in re.search(r'viewBox="0 0 (\d+) (\d+)"', x).groups()]
+    (w, h), (_, h2) = size(top), size(low)
+    y = h  # both halves keep a 4px margin, so the gutter is 8px like everywhere else
+    low = re.sub(r"<style>.*?</style>", "", low, flags=re.S).replace("<svg ", f'<svg y="{y}" ', 1)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {y + h2}" width="{w}" height="{y + h2}">'
+            f'<rect width="{w}" height="{y + h2}" fill="{TH[theme]["bg"]}"/>{top}{low}</svg>')
+
+
+def button(theme, key, label, mobile=False):
+    """A tile a quarter of the page wide. Plays once every 50s."""
     d = 2.5 + [k for k, _ in BUTTONS].index(key) * .35
-    s = SVG(210, 48, theme)
-    fg, bg = s.c["fg"], s.c["bg"]
+    W, H, w, h = (105, 58, 97, 50) if mobile else (225, 46, 217, 38)
+    s = SVG(W, H, theme)
+    fg = s.c["fg"]
     at = lambda extra=0: f'style="animation-delay:{d + extra:.2f}s"'
-    s.rect(0, 0, 210, 48, "bg")
-    s.rect(4, 4, 202, 40, "win", "line", 1.5)
-    s.rect(12, 12, 24, 24, "fg")
-    s.text(24, 29, key, "bg", 13, True, "middle")
-    s.text(48, 29, label, "fg", 14)
-    s.text(194, 29, "↗", "fg", 14, anchor="end")
-    s.add(f'<clipPath id="w"><rect class="wipe2" {at()} x="-198" y="4" width="202" height="40"/></clipPath>'
-          '<clipPath id="a"><rect x="178" y="12" width="20" height="24"/></clipPath><g clip-path="url(#w)">')
-    s.rect(4, 4, 202, 40, "fg")
-    s.rect(12, 12, 24, 24, "bg")
-    s.add(f'<g class="rise" {at()}>')
-    s.text(24, 29, key, "fg", 13, True, "middle")
-    s.add('</g>')
-    for i, ch in enumerate(label):
-        s.add(f'<g class="rise" {at(.05 * (i + 1))}>')
-        s.text(48 + i * 8.4, 29, ch, "bg", 14, True)
+    size = 12 if mobile else 14
+    box = (43, 12, 19, 18) if mobile else (12, 12, 22, 22)
+    kx, ky = box[0] + box[2] / 2, box[1] + box[3] - 5
+    lx, ly = (W / 2 - len(label) * size * .3, 43) if mobile else (44, 28)
+
+    def face(back, front, bold, rise):
+        s.rect(*box, front)
+        s.add(f'<g class="rise" {at()}>' if rise else '<g>')
+        s.text(kx, ky, key, back, 12, True, "middle")
         s.add('</g>')
-    s.add(f'<g clip-path="url(#a)"><g class="fly" {at()}>')
-    s.text(194, 29, "↗", "bg", 14, True, "end")
-    s.add('</g></g></g>')
-    for start in ("0 0", "M206 44H4V4H206Z"):
-        path = "M4 4H206V44H4Z" if start == "0 0" else start
+        for i, ch in enumerate(label):
+            s.add(f'<g class="rise" {at(.05 * (i + 1))}>' if rise else '<g>')
+            s.text(round(lx + i * size * .6, 1), ly, ch, front, size, bold)
+            s.add('</g>')
+
+    s.rect(0, 0, W, H, "bg")
+    s.window(4, 4, w, h)
+    face("bg", "fg", False, False)
+    if not mobile:
+        s.text(W - 12, ly, "↗", "fg", 14, anchor="end")
+    s.add(f'<style>@keyframes wipe2{{1.2%,5.2%{{transform:translateX({w}px)}}6.4%,100%{{transform:translateX({2 * w}px)}}}}</style>'
+          f'<clipPath id="w"><rect class="wipe2" {at()} x="{4 - w}" y="4" width="{w}" height="{h}"/></clipPath>'
+          f'<clipPath id="a"><rect x="{W - 28}" y="11" width="20" height="24"/></clipPath><g clip-path="url(#w)">')
+    s.rect(4, 4, w, h, "fg")
+    face("fg", "bg", True, True)
+    if not mobile:
+        s.add(f'<g clip-path="url(#a)"><g class="fly" {at()}>')
+        s.text(W - 12, ly, "↗", "bg", 14, True, "end")
+        s.add('</g></g>')
+    s.add('</g>')
+    r, b = 4 + w, 4 + h
+    for path in (f"M4 4H{r}V{b}H4Z", f"M{r} {b}H4V4H{r}Z"):
         s.add(f'<path class="run" {at()} d="{path}" pathLength="1" fill="none" stroke="{fg}" stroke-width="2.5"/>')
-    s.add(f'<rect class="burst" {at()} x="4" y="4" width="202" height="40" fill="none" stroke="{fg}" stroke-width="1.5"/>')
+    s.add(f'<rect class="burst" {at()} x="4" y="4" width="{w}" height="{h}" fill="none" stroke="{fg}" stroke-width="1.5"/>')
     return s.render()
 
 
@@ -323,10 +344,10 @@ def build(days):
     for theme in TH:
         for mobile in (False, True):
             suffix = theme + ("-mobile" if mobile else "")
-            out[f"hero-{suffix}.svg"] = hero(theme, mobile)
-            out[f"progress-{suffix}.svg"] = progress(days, theme, mobile)
+            out[f"hero-{suffix}.svg"] = combine(days, theme, mobile)
         for key, label in BUTTONS:
             out[f"btn-{label}-{theme}.svg"] = button(theme, key, label)
+            out[f"btn-{label}-{theme}-mobile.svg"] = button(theme, key, label, True)
     shutil.rmtree(ROOT / "assets", ignore_errors=True)
     (ROOT / "assets").mkdir()
     for name, svg in out.items():
